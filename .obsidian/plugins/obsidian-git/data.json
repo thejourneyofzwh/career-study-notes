@@ -1,0 +1,18 @@
+{
+  "autoSaveInterval": 0,
+  "autoPushInterval": 0,
+  "autoPullInterval": 0,
+  "differentIntervalCommitAndPush": false,
+  "autoPullOnBoot": false,
+  "pullBeforePush": true,
+  "showStatusBar": true,
+  "showBranchStatusBar": true,
+  "changedFilesInStatusBar": true,
+  "refreshSourceControl": true,
+  "disablePopups": false,
+  "showErrorNotices": true,
+  "showFileMenu": true,
+  "syncMethod": "merge",
+  "autoCommitMessage": "vault backup: {{date}}",
+  "commitDateFormat": "YYYY-MM-DD HH:mm:ss"
+}
