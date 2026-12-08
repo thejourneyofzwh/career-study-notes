@@ -316,6 +316,143 @@ find . -name "*.c" -o -name "*.h" | xargs wc -l | tail -1
 ss -tulnp | grep 8080
 ```
 
+## 十三、选项（`-` 短参数）怎么读
+
+### 四条基本规则
+
+1. **短选项单字母，可以合并**：`ls -lah` 等于 `ls -l -a -h`
+2. **大小写含义完全不同**：`scp -P 2222`（大写指定端口）vs `ssh -p 2222`（小写指定端口）
+3. **有的选项要带值**：`-o 文件名` 或紧贴 `-o文件名`；长选项写法是 `--output=文件名`
+4. **`--` 表示选项结束**：文件名本身带 `-` 时用它隔开，`rm -- -奇怪文件`
+5. **单独的 `-` 常代表标准输入/输出**：`cat -`、`tar -xzf -`
+
+### 常见字母的"惯例含义"（只是惯例，不同命令会变）
+
+| 字母 | 常见含义 | 典型命令 |
+|---|---|---|
+| `-a` | all 全部 / append 追加 | `ls -a`、`tar -a` |
+| `-b` | bytes 字节 / backup | `du -b` |
+| `-c` | create 创建 / count 计数 / command | `tar -c`、`grep -c`、`bash -c` |
+| `-d` | directory 目录 / debug | `ls -d`、`ssh -v` 之外少见 |
+| `-e` | execute / 正则(extended) / 环境 | `grep -e`、`sed -e` |
+| `-f` | force 强制 / file 文件 | `rm -f`、`tar -f` |
+| `-h` | human-readable 人类可读 / help | `ls -h`、`df -h` |
+| `-i` | interactive 交互确认 / in-place 原地改 / ignore-case | `rm -i`、`sed -i`、`grep -i` |
+| `-k` | keep / key | `curl -k` |
+| `-l` | long 长格式 / list 列出 / link | `ls -l`、`grep -l` |
+| `-m` | message / mode | `git commit -m` |
+| `-n` | number 行号 / no-act 空跑 | `grep -n`、`rsync -n`、`make -n` |
+| `-o` | output 输出文件 | `gcc -o`、`curl -o` |
+| `-p` | parents 父目录 / port 端口 / preserve 保留 | `mkdir -p`、`ssh -p`、`cp -p` |
+| `-q` | quiet 安静模式 | `apt -q`、`grep -q` |
+| `-r` | recursive 递归 / reverse 反向 | `cp -r`、`grep -r`、`ls -r` |
+| `-s` | silent 静默 / size 大小 / symbolic 软链接 | `curl -s`、`du -s`、`ln -s` |
+| `-t` | type 类型 / target / test | `find -type`、`sort -t` |
+| `-u` | update 更新 / user 用户 | `cp -u`、`ps -u` |
+| `-v` | verbose 详细过程 / version 版本 | 几乎通用 |
+| `-w` | write / width | `grep -w` 整词匹配 |
+| `-x` | exclude 排除 / extract 解压 / execute | `tar -x`、`zip -x` |
+| `-y` | yes 自动确认 | `apt -y` |
+| `-z` | gzip 压缩 | `tar -z` |
+
+> [!warning] 别背字母，要背"命令 + 常用组合"
+> 同一个 `-r`：`cp -r` 是递归复制，`ls -r` 是反向排序，`tail -r` 是倒序输出。所以下面按命令记。
+
+### 按命令记的高频选项
+
+**文件类**
+
+| 组合 | 含义 |
+|---|---|
+| `ls -lah` | 长格式 + 全部（含隐藏）+ 人类可读大小 |
+| `ls -lt` | 按修改时间排序（找最新文件） |
+| `cp -r` / `cp -a` | 递归复制 / 归档模式（保留权限时间，备份首选） |
+| `cp -i` | 覆盖前询问 |
+| `mv -i` | 移动前询问 |
+| `rm -rf` | 递归 + 强制 |
+| `rm -i` | 每个文件都问一次（新手建议加） |
+| `mkdir -p` | 父目录不存在就一起建 |
+| `ln -s` | 建软链接 |
+| `du -sh` | 该目录总大小（s=汇总只显示一行） |
+| `df -h` | 各分区剩余空间 |
+
+**打包压缩**
+
+| 组合 | 含义 |
+|---|---|
+| `tar -czvf x.tar.gz dir/` | c 创建 + z gzip + v 显示过程 + f 指定文件名 |
+| `tar -xzvf x.tar.gz` | x 解压 + z + v + f |
+| `tar -xzvf x.tar.gz -C /opt` | 解到指定目录 |
+| `tar -tf x.tar.gz` | 只列出包内文件，不解压 |
+| `unzip -l x.zip` | 查看 zip 内容 |
+
+**搜索类**
+
+| 组合 | 含义 |
+|---|---|
+| `grep -rn "x" .` | r 递归 + n 显示行号 |
+| `grep -i` / `-v` / `-w` | 忽略大小写 / 反向（排除）/ 整词匹配 |
+| `grep -A3` / `-B3` / `-C3` | 显示匹配行后 / 前 / 前后各 3 行 |
+| `grep -E` | 使用扩展正则（等价 egrep） |
+| `grep -l` | 只输出文件名，不输出内容 |
+| `grep --include="*.c"` | 只搜指定后缀 |
+| `find . -name "*.c"` | 按名字查找 |
+| `find . -type f` / `-type d` | 只找普通文件 / 只找目录 |
+| `find . -mtime -1` | 1 天内修改过的 |
+| `find . -size +10M` | 大于 10MB |
+| `find . -delete` | 找到后删除（先去掉它跑一遍确认列表！） |
+| `find . -exec 命令 {} \;` | 对每个结果执行命令 |
+
+**编译类（写 C/C++ 必背）**
+
+| 选项 | 含义 |
+|---|---|
+| `-o 名字` | 指定输出文件名 |
+| `-g` | 生成调试信息（gdb 必需） |
+| `-Wall -Wextra` | 打开常用警告 / 更多警告 |
+| `-Werror` | 把警告当错误（强迫自己写干净代码） |
+| `-std=c17` / `-std=c++17` | 指定语言标准 |
+| `-O0` / `-O2` / `-Os` | 不优化（调试用）/ 常规优化 / 优化体积 |
+| `-I 目录` | 额外头文件搜索路径（大写 i） |
+| `-L 目录` | 额外库文件搜索路径 |
+| `-l 库名` | 链接某个库（小写 L），如 `-lpthread` |
+| `-c` | 只编译成 `.o`，不链接 |
+| `-E` / `-S` | 只做预处理 / 只生成汇编 |
+| `-shared -fPIC` | 生成动态库 |
+| `-D宏名=值` | 编译期定义宏 |
+| `make -j8` | 8 个任务并行编译 |
+| `make -C 目录` | 切到该目录执行 make |
+| `make -n` | 只打印要执行的命令，不真跑 |
+
+**网络与传输**
+
+| 组合 | 含义 |
+|---|---|
+| `ssh -p 2222 用户@IP` | 小写 p 指定端口 |
+| `ssh -i 私钥` | 指定私钥文件 |
+| `ssh -v` | 调试连接问题（-vvv 更详细） |
+| `scp -r` / `scp -P 2222` | 递归传目录 / **大写 P** 指定端口 |
+| `rsync -avz src/ dst/` | a 归档 + v 详细 + z 压缩 |
+| `rsync -avz --delete` | 目标端删除源端没有的文件（镜像同步，危险） |
+| `rsync -n` | 空跑，只显示会做什么 |
+| `rsync --exclude="*.o"` | 排除匹配文件 |
+| `curl -O` / `-L` / `-s` / `-i` | 按原名保存 / 跟随跳转 / 静默 / 显示响应头 |
+
+**进程与系统**
+
+| 组合 | 含义 |
+|---|---|
+| `ps aux` | 所有用户的全部进程（BSD 风格，不带 `-`） |
+| `ps -ef` | 同上，Unix 风格 |
+| `kill -9 PID` | 强制杀死（SIGKILL） |
+| `kill -15 PID` | 礼貌终止（SIGTERM，默认） |
+| `dmesg -w` | 持续输出内核日志 |
+| `journalctl -u 服务 -f` | 跟踪某服务日志 |
+| `du -h --max-depth=1` | 只看一层目录大小 |
+
+> [!tip] 遇到不认识的选项
+> `命令 --help` 先看摘要；`man 命令` 后按 `/` 搜选项（如 `/-o`），`q` 退出。别猜，尤其涉及 `rm`、`dd`、`rsync --delete` 这类删除性操作。
+
 ## 相关笔记
 
 - [[Linux软件管理]]
