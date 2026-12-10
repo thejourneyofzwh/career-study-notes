@@ -153,6 +153,5 @@ sudo apt -f install                          # 依赖修复
 
 ## 相关笔记
 
-- [[Linux系统命令行]]
 - [[开发环境与工具链笔记]]
 - [[Git&Github]]
